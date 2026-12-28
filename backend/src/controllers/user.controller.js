@@ -1,5 +1,5 @@
-import { User } from "../models.user.model.js";
-import { Meeting } from "../models.meeting.model.js";
+import { User } from "../models/user.model.js";
+import { Meeting } from "../models/meeting.model.js";
 import bcrypt from "bcrypt";
 import status from "http-status";
 import crypto from "crypto";
