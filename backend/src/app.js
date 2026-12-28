@@ -3,23 +3,16 @@ import dotenv from "dotenv";
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
-import bcrypt from "bcrypt";
-import status from "http-status";
-import { Server } from "socket.io";
 import userRouter from "./routes/users.routes.js";
 import {createServer} from "http";
+import { connectToSocket } from "./controllers/socketManager.js";
 
 dotenv.config();
 
 const app = express();
 const server = createServer(app);
 
-const io = new Server(server, {
-  cors: {
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST"],
-  },
-});
+const io = connectToSocket(server);
 
 app.use(cors());
 app.use(express.json());
