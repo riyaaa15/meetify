@@ -1,4 +1,5 @@
-import { User } from "../models/user.model.js";
+import { User } from "../models.user.model.js";
+import { Meeting } from "../models.meeting.model.js";
 import bcrypt from "bcrypt";
 import status from "http-status";
 import crypto from "crypto";
@@ -59,5 +60,58 @@ export const login = async (req, res) => {
     }
   } catch (e) {
     res.status(status.INTERNAL_SERVER_ERROR).json({ message: e.message });
+  }
+};
+
+export const addToHistory = async (req, res) => {
+  try {
+    const { token, meeting_code } = req.body;
+    if (!token || !meeting_code) {
+      return res
+        .status(status.BAD_REQUEST)
+        .json({ message: "Please provide token and meeting code " });
+    }
+
+    const user = await User.findOne({ token });
+    if (!user) {
+      return res.status(status.UNAUTHORIZED).json({ message: "Invalid token" });
+    }
+
+    const newMeeting = new Meeting({
+      user_id: user.username,
+      meetingCode: meeting_code,
+    });
+
+    await newMeeting.save();
+    return res
+      .status(status.CREATED)
+      .json({ message: "Added code to history" });
+  } catch (e) {
+    return res
+      .status(status.INTERNAL_SERVER_ERROR)
+      .json({ message: e.message });
+  }
+};
+
+export const getUserHistory = async (req, res) => {
+  try {
+    const { token } = req.query;
+    if (!token) {
+      return res
+        .status(status.BAD_REQUEST)
+        .json({ message: "please provide token" });
+    }
+
+    const user = await User.findOne({ token });
+    if (!user) {
+      return res.status(status.UNAUTHORIZED).json({ message: "Invalid token" });
+    }
+
+    const allMeetings = await Meeting.find({ user_id: user.username });
+    return res.status(status.OK).json({ allMeetings: allMeetings });
+  } catch (e) {
+    return res
+      .status(status.INTERNAL_SERVER_ERROR)
+      .json({ message: e.message });
   }
 };
