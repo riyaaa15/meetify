@@ -22,6 +22,9 @@ export const connectToSocket = (server) => {
         io.to(id).emit("user-joined", socket.id, connections[path]);
       });
     });
+    socket.on("signal", (toId, message) => {
+      io.to(toId).emit("signal", socket.id, message);
+    });
   });
 
   return io;
